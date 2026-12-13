@@ -80,4 +80,8 @@ Releasing a version:
 The app warns when the installed integration is older than the version it expects.
 <!-- ha-marketplace:exclude-end -->
 
+## License
+
+MIT, see [`LICENSE`](LICENSE). This covers the integration only; the HomeCanvas app for Apple TV is not part of this repository.
+
 HomeCanvas is an independent project and not affiliated with Home Assistant, the Open Home Foundation or Nabu Casa.
