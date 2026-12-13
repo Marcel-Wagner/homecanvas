@@ -59,6 +59,7 @@ data:
 
 The integration talks only to the HomeCanvas app on your own network or through your own address. There are no servers of the developer in between, no account and no tracking.
 
+<!-- ha-marketplace:exclude-start -->
 ## Development
 
 The protocol between the integration and the app is described in [`docs/protocol.md`](docs/protocol.md).
@@ -68,6 +69,15 @@ python3 -m venv .venv && .venv/bin/pip install pytest-homeassistant-custom-compo
 .venv/bin/python -m pytest
 ```
 
-When releasing, `version` in `manifest.json` and `CHANGELOG.md` must match. The app warns when the installed integration is older than the version it expects.
+The repository follows the Home Assistant Marketplace layout: one integration in `custom_components/homecanvas/`, `hacs.json` and this README in the root, brand images in `custom_components/homecanvas/brand/` (`icon.png` 256 px, `icon@2x.png` 512 px), finished translations in `translations/`. GitHub Actions run hassfest and the HACS validation on every push.
+
+Releasing a version:
+
+1. Set `version` in `manifest.json` and add the entry to `CHANGELOG.md`.
+2. Push and wait until both validation workflows pass.
+3. Publish a full GitHub release (not just a tag) whose tag is the version, e.g. `0.3.0`. The Marketplace offers the latest release as the update.
+
+The app warns when the installed integration is older than the version it expects.
+<!-- ha-marketplace:exclude-end -->
 
 HomeCanvas is an independent project and not affiliated with Home Assistant, the Open Home Foundation or Nabu Casa.
