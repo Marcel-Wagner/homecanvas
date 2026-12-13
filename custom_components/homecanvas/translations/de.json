@@ -1,0 +1,197 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Apple TV koppeln",
+        "description": "Öffne HomeCanvas auf dem Apple TV und gib den dort angezeigten 6-stelligen Code ein.",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Code unbekannt oder abgelaufen."
+    },
+    "abort": {
+      "repaired": "Apple TV wurde neu gekoppelt, die Ansichten bleiben erhalten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ansichten",
+        "menu_options": {
+          "add_view": "Ansicht hinzufügen",
+          "edit_view": "Ansicht bearbeiten",
+          "move_view": "Ansicht verschieben",
+          "remove_view": "Ansicht entfernen"
+        }
+      },
+      "add_view": {
+        "title": "Neue Ansicht",
+        "data": {
+          "type": "Darstellungsform"
+        }
+      },
+      "edit_view": {
+        "title": "Ansicht bearbeiten",
+        "data": {
+          "view": "Ansicht"
+        }
+      },
+      "remove_view": {
+        "title": "Ansicht entfernen",
+        "data": {
+          "view": "Ansicht"
+        }
+      },
+      "move_view": {
+        "title": "Ansicht verschieben",
+        "data": {
+          "view": "Ansicht",
+          "position": "Position"
+        }
+      },
+      "view": {
+        "title": "Ansicht einrichten",
+        "data": {
+          "title": "Titel",
+          "entities": "Entitäten",
+          "columns": "Spalten",
+          "show_clock": "Uhr anzeigen",
+          "weather_entity": "Wetter",
+          "solar_power": "PV-Leistung",
+          "grid_power": "Netzleistung (positiv = Bezug)",
+          "battery_power": "Speicherleistung (positiv = Entladen)",
+          "battery_soc": "Speicher-Ladestand",
+          "home_power": "Hausverbrauch",
+          "chips": "Status-Chips (oben)",
+          "areas": "Bereiche (leer = alle, nach Etage)",
+          "domains": "Gerätearten"
+        },
+        "sections": {
+          "section_1": {
+            "name": "Abschnitt 1",
+            "data": {
+              "title": "Titel des Abschnitts",
+              "entities": "Entitäten"
+            }
+          },
+          "section_2": {
+            "name": "Abschnitt 2",
+            "data": {
+              "title": "Titel des Abschnitts",
+              "entities": "Entitäten"
+            }
+          },
+          "section_3": {
+            "name": "Abschnitt 3",
+            "data": {
+              "title": "Titel des Abschnitts",
+              "entities": "Entitäten"
+            }
+          },
+          "section_4": {
+            "name": "Abschnitt 4",
+            "data": {
+              "title": "Titel des Abschnitts",
+              "entities": "Entitäten"
+            }
+          },
+          "section_5": {
+            "name": "Abschnitt 5",
+            "data": {
+              "title": "Titel des Abschnitts",
+              "entities": "Entitäten"
+            }
+          },
+          "section_6": {
+            "name": "Abschnitt 6",
+            "data": {
+              "title": "Titel des Abschnitts",
+              "entities": "Entitäten"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "energy_needs_sensor": "Bitte mindestens einen Sensor auswählen.",
+      "dashboard_needs_entities": "Wähle Entitäten für mindestens einen Abschnitt oder Chip."
+    }
+  },
+  "selector": {
+    "view_type": {
+      "options": {
+        "tiles": "Kachelraster",
+        "ambient": "Ambient",
+        "energy": "Energiefluss",
+        "dashboard": "Dashboard",
+        "rooms": "Räume (aus Bereichen)"
+      }
+    },
+    "position": {
+      "options": {
+        "first": "Ganz nach vorne",
+        "up": "Eins nach vorne",
+        "down": "Eins nach hinten",
+        "last": "Ganz nach hinten"
+      }
+    },
+    "room_domain": {
+      "options": {
+        "climate": "Thermostate",
+        "light": "Lichter",
+        "switch": "Schalter",
+        "fan": "Ventilatoren",
+        "cover": "Rollläden und Jalousien",
+        "lock": "Schlösser",
+        "media_player": "Mediaplayer",
+        "camera": "Kameras",
+        "scene": "Szenen"
+      }
+    }
+  },
+  "services": {
+    "show_view": {
+      "name": "Ansicht anzeigen",
+      "description": "Wechselt auf dem Apple TV zu einer Ansicht (nur während die App geöffnet ist).",
+      "fields": {
+        "device_id": {
+          "name": "Apple TV",
+          "description": "Ziel-Geräte."
+        },
+        "view": {
+          "name": "Ansicht",
+          "description": "Titel oder ID der Ansicht."
+        }
+      }
+    },
+    "show_camera": {
+      "name": "Kamera anzeigen",
+      "description": "Zeigt eine Kamera in einer Ecke des Apple TV, z. B. wenn es klingelt (nur während die App geöffnet ist).",
+      "fields": {
+        "device_id": {
+          "name": "Apple TV",
+          "description": "Ziel-Geräte."
+        },
+        "entity_id": {
+          "name": "Kamera",
+          "description": "Anzuzeigende Kamera."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Überschrift über dem Bild."
+        },
+        "message": {
+          "name": "Nachricht",
+          "description": "Text unter der Überschrift."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Sekunden, bis das Bild wieder schließt."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pair Apple TV",
+        "description": "Open HomeCanvas on your Apple TV and enter the 6-digit code shown there.",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "error": {
+      "invalid_code": "Unknown or expired code."
+    },
+    "abort": {
+      "repaired": "Apple TV was paired again; its views were kept."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Views",
+        "menu_options": {
+          "add_view": "Add view",
+          "edit_view": "Edit view",
+          "move_view": "Move view",
+          "remove_view": "Remove view"
+        }
+      },
+      "add_view": {
+        "title": "New view",
+        "data": {
+          "type": "Display type"
+        }
+      },
+      "edit_view": {
+        "title": "Edit view",
+        "data": {
+          "view": "View"
+        }
+      },
+      "remove_view": {
+        "title": "Remove view",
+        "data": {
+          "view": "View"
+        }
+      },
+      "move_view": {
+        "title": "Move view",
+        "data": {
+          "view": "View",
+          "position": "Position"
+        }
+      },
+      "view": {
+        "title": "Configure view",
+        "data": {
+          "title": "Title",
+          "entities": "Entities",
+          "columns": "Columns",
+          "show_clock": "Show clock",
+          "weather_entity": "Weather",
+          "solar_power": "Solar power",
+          "grid_power": "Grid power (positive = import)",
+          "battery_power": "Battery power (positive = discharging)",
+          "battery_soc": "Battery state of charge",
+          "home_power": "Home consumption",
+          "chips": "Status chips (top)",
+          "areas": "Areas (empty = all, in floor order)",
+          "domains": "Kinds of devices"
+        },
+        "sections": {
+          "section_1": {
+            "name": "Section 1",
+            "data": {
+              "title": "Section title",
+              "entities": "Entities"
+            }
+          },
+          "section_2": {
+            "name": "Section 2",
+            "data": {
+              "title": "Section title",
+              "entities": "Entities"
+            }
+          },
+          "section_3": {
+            "name": "Section 3",
+            "data": {
+              "title": "Section title",
+              "entities": "Entities"
+            }
+          },
+          "section_4": {
+            "name": "Section 4",
+            "data": {
+              "title": "Section title",
+              "entities": "Entities"
+            }
+          },
+          "section_5": {
+            "name": "Section 5",
+            "data": {
+              "title": "Section title",
+              "entities": "Entities"
+            }
+          },
+          "section_6": {
+            "name": "Section 6",
+            "data": {
+              "title": "Section title",
+              "entities": "Entities"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "energy_needs_sensor": "Select at least one sensor.",
+      "dashboard_needs_entities": "Select entities for at least one section or chip."
+    }
+  },
+  "selector": {
+    "view_type": {
+      "options": {
+        "tiles": "Tile grid",
+        "ambient": "Ambient",
+        "energy": "Energy flow",
+        "dashboard": "Dashboard",
+        "rooms": "Rooms (from areas)"
+      }
+    },
+    "position": {
+      "options": {
+        "first": "First",
+        "up": "One earlier",
+        "down": "One later",
+        "last": "Last"
+      }
+    },
+    "room_domain": {
+      "options": {
+        "climate": "Thermostats",
+        "light": "Lights",
+        "switch": "Switches",
+        "fan": "Fans",
+        "cover": "Covers and blinds",
+        "lock": "Locks",
+        "media_player": "Media players",
+        "camera": "Cameras",
+        "scene": "Scenes"
+      }
+    }
+  },
+  "services": {
+    "show_view": {
+      "name": "Show view",
+      "description": "Switches the Apple TV to a view (only while the app is open).",
+      "fields": {
+        "device_id": {
+          "name": "Apple TV",
+          "description": "Target devices."
+        },
+        "view": {
+          "name": "View",
+          "description": "Title or id of the view."
+        }
+      }
+    },
+    "show_camera": {
+      "name": "Show camera",
+      "description": "Shows a camera in a corner of the Apple TV, e.g. when the doorbell rings (only while the app is open).",
+      "fields": {
+        "device_id": {
+          "name": "Apple TV",
+          "description": "Target devices."
+        },
+        "entity_id": {
+          "name": "Camera",
+          "description": "Camera to show."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Heading above the picture."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text below the heading."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds until the picture closes."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "domain": "homecanvas",
+  "name": "HomeCanvas for Apple TV",
+  "codeowners": ["@marcel-wagner-dev"],
+  "config_flow": true,
+  "dependencies": ["http", "websocket_api", "auth"],
+  "documentation": "https://github.com/marcel-wagner-dev/homecanvas",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/marcel-wagner-dev/homecanvas/issues",
+  "requirements": [],
+  "version": "0.3.0"
+}

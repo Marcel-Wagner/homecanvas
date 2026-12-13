@@ -1,0 +1,42 @@
+show_view:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: homecanvas
+          multiple: true
+    view:
+      required: true
+      example: "Energie"
+      selector:
+        text:
+
+show_camera:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: homecanvas
+          multiple: true
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: camera
+    title:
+      example: "Klingel"
+      selector:
+        text:
+    message:
+      example: "Jemand ist an der Tür"
+      selector:
+        text:
+    duration:
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 300
+          unit_of_measurement: s
