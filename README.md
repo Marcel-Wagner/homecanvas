@@ -10,7 +10,7 @@ Setup guide with screenshots: <https://homecanvas.marcel-wagner.dev/en/setup/> (
 
 Requires Home Assistant 2025.1 or later.
 
-- **Home Assistant 2026.11 or later:** Settings → Marketplace, search for *HomeCanvas* and download it. If it isn't listed yet, add `https://github.com/marcel-wagner-dev/homecanvas` under ⋮ → Custom repositories as type *Integration*.
+- **Home Assistant 2026.11 or later:** Settings → Marketplace, search for *HomeCanvas* and download it. If it isn't listed yet, add `https://github.com/Marcel-Wagner/homecanvas` under ⋮ → Custom repositories as type *Integration*.
 - **Older versions:** the same through HACS.
 - **By hand:** copy `custom_components/homecanvas` to `/config/custom_components/`.
 
