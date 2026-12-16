@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- No changes to the integration itself: README links to the app in the App Store, protocol documentation in English
+
 ## 0.3.0
 
 - Appliances: the finish or remaining time sensor on the same device is found automatically, so the TV can show “running until 14:30”
