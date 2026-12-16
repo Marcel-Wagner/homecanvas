@@ -4,6 +4,8 @@ Home Assistant integration for **HomeCanvas**, a free Apple TV app that shows yo
 
 The integration pairs each Apple TV with a short code and is where you decide what the TV shows. It is an integration, not an add-on, so it works with every installation type (OS, Container, Core, Supervised).
 
+Get the app: <https://apps.apple.com/app/homecanvas-dashboard/id6845816212> (App Store, Apple TV, tvOS 17 or later)
+
 Setup guide with screenshots: <https://homecanvas.marcel-wagner.dev/en/setup/> (German: <https://homecanvas.marcel-wagner.dev/de/einrichtung/>)
 
 ## Installation
