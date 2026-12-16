@@ -1,97 +1,96 @@
-# HomeCanvas-Protokoll (Version 1)
+# HomeCanvas protocol (version 1)
 
-Zwischen der Home-Assistant-Integration `homecanvas` und der tvOS-App.
+Between the Home Assistant integration `homecanvas` and the tvOS app.
 
-## 1. Kopplung (ohne Login)
+## 1. Pairing (no login)
 
-| Schritt | Aufruf | Antwort |
+| Step | Call | Response |
 |---|---|---|
-| TV startet | `POST /api/homecanvas/pair/start` `{device_id, device_name}` | `{code, secret, expires_in}` |
-| Nutzer gibt `code` im HA-Dialog „HomeCanvas hinzufügen“ ein | – | Integration legt pro TV einen eigenen Nicht-Admin-Benutzer und ein Langzeit-Token an |
-| TV fragt alle 3 s | `POST /api/homecanvas/pair/poll` `{device_id, secret}` | `{status: "pending"}` oder einmalig `{status: "ready", access_token}` |
+| TV starts | `POST /api/homecanvas/pair/start` `{device_id, device_name}` | `{code, secret, expires_in}` |
+| User enters `code` in the HA dialog "Add HomeCanvas" | – | The integration creates a dedicated non-admin user and a long-lived token per TV |
+| TV polls every 3 s | `POST /api/homecanvas/pair/poll` `{device_id, secret}` | `{status: "pending"}` or, once, `{status: "ready", access_token}` |
 
-- Code: 6 Ziffern, 10 Minuten gültig, höchstens 5 gleichzeitige Kopplungen.
-- Das Token wird genau einmal ausgeliefert und in HA nicht gespeichert.
-- Antwort 404 auf `start` = Integration nicht installiert → App bietet Token-Eingabe an.
-- TV entfernen in HA löscht Benutzer und Token.
-- Der Benutzer ist nicht „nur lokal“: Das TV darf HA auch über eine Domain oder einen Reverse Proxy erreichen. Ältere Kopplungen werden beim Laden umgestellt.
-- `start` ist ohne Login erreichbar, auch über eine öffentliche Domain. Ein Token gibt es nur gegen das geheime `secret` des TVs und nachdem ein Admin den Code in HA eingegeben hat.
+- Code: 6 digits, valid for 10 minutes, at most 5 pairings at the same time.
+- The token is delivered exactly once and is not stored in HA.
+- A 404 response to `start` means the integration is not installed → the app offers to enter a token instead.
+- Removing the TV in HA deletes its user and token.
+- The user is not "local only": the TV may also reach HA through a domain or a reverse proxy. Older pairings are converted on load.
+- `start` can be reached without login, also through a public domain. A token is only handed out in exchange for the TV's `secret` and after an admin has entered the code in HA.
 
-## 2. Laufender Betrieb (normale HA-WebSocket-API, `/api/websocket`)
+## 2. Running (regular HA WebSocket API, `/api/websocket`)
 
-`{"type": "homecanvas/subscribe", "device_id": "..."}` liefert Ereignisse:
+`{"type": "homecanvas/subscribe", "device_id": "..."}` delivers events:
 
 ```json
 {"type": "config", "config": {
   "version": 1,
-  "device": {"id": "tv-…", "name": "Wohnzimmer"},
+  "device": {"id": "tv-…", "name": "Living room"},
   "views": [
-    {"id": "a1b2c3d4", "type": "tiles", "title": "Licht",
+    {"id": "a1b2c3d4", "type": "tiles", "title": "Lights",
      "entities": ["light.sofa"], "options": {"columns": 4}},
     {"id": "…", "type": "ambient", "title": "Ambient",
-     "entities": ["sensor.aussen"], "options": {"show_clock": true, "weather_entity": "weather.home"}},
-    {"id": "…", "type": "energy", "title": "Energie", "entities": [],
+     "entities": ["sensor.outdoor"], "options": {"show_clock": true, "weather_entity": "weather.home"}},
+    {"id": "…", "type": "energy", "title": "Energy", "entities": [],
      "options": {"solar_power": "sensor.pv", "grid_power": "…", "battery_power": "…",
                  "battery_soc": "…", "home_power": "…"}},
-    {"id": "…", "type": "dashboard", "title": "Wohnzimmer", "entities": [],
+    {"id": "…", "type": "dashboard", "title": "Living room", "entities": [],
      "options": {"columns": 4,
-                 "chips": ["person.anna", "binary_sensor.haustuer"],
+                 "chips": ["person.anna", "binary_sensor.front_door"],
                  "sections": [
-                   {"title": "Klima", "entities": ["climate.wohnzimmer", "weather.home", "sensor.aussen"]},
-                   {"title": "Licht", "entities": ["light.sofa", "scene.kino"]}]}}
+                   {"title": "Climate", "entities": ["climate.living_room", "weather.home", "sensor.outdoor"]},
+                   {"title": "Lights", "entities": ["light.sofa", "scene.movie"]}]}}
   ],
   "companions": [
-    {"entity_id": "sensor.waschmaschine_zustand", "finish": "sensor.waschmaschine_fertigstellungszeit"}
+    {"entity_id": "sensor.washing_machine_status", "finish": "sensor.washing_machine_finish_time"}
   ]}}
 {"type": "show_view", "view_id": "a1b2c3d4"}
-{"type": "notification", "title": "Klingel", "message": "Jemand ist an der Tür"}
-{"type": "camera", "entity_id": "camera.haustuer", "title": "Klingel", "message": null, "duration": 30}
+{"type": "notification", "title": "Doorbell", "message": "Someone is at the door"}
+{"type": "camera", "entity_id": "camera.front_door", "title": "Doorbell", "message": null, "duration": 30}
 ```
 
-- `camera` kommt von der Aktion `homecanvas.show_camera` (`device_id`, `entity_id`, optional `title`, `message`, `duration` 5–300 s, Standard 30). Die App zeigt die Kamera unten rechts, ohne den Fokus zu nehmen, und schließt sie nach `duration`. Standbilder holt sie über `/api/camera_proxy/<entity_id>` mit dem Token im Header, das Livebild wie im Vollbild über `camera/stream`.
+- `camera` comes from the action `homecanvas.show_camera` (`device_id`, `entity_id`, optional `title`, `message`, `duration` 5–300 s, default 30). The app shows the camera in the bottom right corner without taking focus and closes it after `duration`. It fetches still images through `/api/camera_proxy/<entity_id>` with the token in the header, and the live picture through `camera/stream`, as in full screen.
+- `config` arrives right away and after every change in the options dialog.
+- `companions` (since integration 0.3.0, missing in older versions): for a status sensor in the views (text state, not a number), the sensor of the same device that holds the finish time, e.g. of a washing machine, dishwasher or dryer. The integration looks for a sensor with `device_class` `timestamp` (finish time, preferred) or `duration` (remaining time) and a word such as "finish", "remaining", "completion", "end_time", "fertig", "rest", "verbleib" or "ende" in its ID or name. The app subscribes to it as well and shows "running until 14:30". When devices or entities change, `config` is sent again if that changes anything.
+- The app gets states through HA's `subscribe_entities`, only for the entities of the views and their `companions`.
+- Switching through `call_service`.
+- Rejected token (`auth_invalid` or HTTP 401): the app stops right away and goes back to pairing. It sends requests with the token (images) only while the WebSocket is authenticated. HA counts every rejected token as a failed login and would otherwise ban the TV's address (`ip_ban_enabled`).
+- Camera full screen through HA's `camera/stream` (`format: hls`); the URL contains HA's own short-lived stream token, not the access token.
+- Versions: `ha_version` from `auth_ok`; the app reads the integration version with HA's `manifest/get` (`integration: homecanvas`, works without admin rights).
+- Calendars: HA's `calendar.get_events` service with `return_response` (14 days, every 10 min). To-do lists: `todo/item/subscribe`, checking off with `todo.update_item`, adding with `todo.add_item` (`item` = text).
+- The app gets the texts for states through HA's `frontend/get_translations` (`category: entity_component`, only the domains of the views, in the TV's language).
+- The app ignores unknown `type` values ("update needed"), so new display types don't break older app versions.
+- Options only contain lists, no dictionaries with entity IDs as keys: the app decodes keys from snake_case to camelCase.
 
-- `config` kommt sofort und bei jeder Änderung im Optionsdialog.
-- `companions` (ab Integration 0.3.0, fehlt bei älteren): Zu einem Statussensor aus den Ansichten (Text-Zustand, keine Zahl) der Sensor desselben Geräts mit der Fertigzeit, z. B. von Waschmaschine, Spülmaschine oder Trockner. Gesucht wird ein Sensor mit `device_class` `timestamp` (Fertigzeit, bevorzugt) oder `duration` (Restzeit) und einem Wort wie „finish“, „remaining“, „fertig“, „rest“, „verbleib“ in ID oder Namen. Die App abonniert ihn mit und zeigt „läuft bis 14:30“. Ändern sich Geräte oder Entitäten, kommt `config` neu, wenn sich dadurch etwas ändert.
-- Zustände holt die App über HAs `subscribe_entities` nur für die Entitäten der Ansichten und deren `companions`.
-- Schalten über `call_service`.
-- Abgelehntes Token (`auth_invalid` oder HTTP 401): Die App hört sofort auf und geht zur Kopplung. Anfragen mit Token (Bilder) schickt sie nur, solange der WebSocket angemeldet ist. HA zählt jedes abgelehnte Token als Fehlanmeldung und sperrt sonst die Adresse des TVs (`ip_ban_enabled`).
-- Kamera-Vollbild über HAs `camera/stream` (`format: hls`); die Adresse enthält HAs eigenes kurzlebiges Stream-Token, kein Zugriffstoken.
-- Versionen: `ha_version` aus `auth_ok`; die Integrationsversion liest die App mit HAs `manifest/get` (`integration: homecanvas`, auch ohne Admin-Rechte).
-- Kalender: HAs Dienst `calendar.get_events` mit `return_response` (14 Tage, alle 10 min). To-do-Listen: `todo/item/subscribe`, Abhaken über `todo.update_item`, Hinzufügen über `todo.add_item` (`item` = Text).
-- Texte für Zustände holt die App über HAs `frontend/get_translations` (`category: entity_component`, nur die Domains der Ansichten, Sprache des TVs).
-- Unbekannte `type`-Werte ignoriert die App („Update nötig“), damit neue Darstellungsformen alte App-Versionen nicht brechen.
-- Optionen enthalten nur Listen, keine Wörterbücher mit Entitäts-IDs als Schlüssel: Die App dekodiert Schlüssel von snake_case in camelCase.
+### Stored type `rooms` (HA only)
 
-### Gespeicherter Typ `rooms` (nur in HA)
+The integration stores "Rooms (from areas)" as `rooms` with `areas` (empty = all, sorted by floor and name), `domains`, `chips`, `columns`. It goes to the TV as a regular `dashboard`: one section per area with its entities (the entity's own area or its device's; without disabled, hidden, configuration and diagnostic entities), in the order thermostat, light, switch, fan, cover, lock, media, camera, scene. When areas, devices or entities change, the integration sends `config` again (batched after 2 s). The app does not know `rooms`.
 
-Die Integration speichert „Räume (aus Bereichen)“ als `rooms` mit `areas` (leer = alle, nach Etage und Name), `domains`, `chips`, `columns`. An das TV geht sie als normales `dashboard`: ein Abschnitt je Bereich mit dessen Entitäten (eigener Bereich oder der des Geräts; ohne deaktivierte, versteckte, Konfigurations- und Diagnose-Entitäten), Reihenfolge Thermostat, Licht, Schalter, Ventilator, Rollladen, Schloss, Medien, Kamera, Szene. Ändern sich Bereiche, Geräte oder Entitäten, schickt die Integration `config` neu (gebündelt nach 2 s). Die App kennt `rooms` nicht.
+### View `dashboard`
 
-### Ansicht `dashboard`
+- `chips`: compact status indicators at the top (people, doors/windows, locks, alarm …), not controllable.
+- `sections`: sections with an optional `title` and `entities`, in this order. The view's own `entities` stays empty.
+- `columns`: number of grid columns (4–6, default 4).
+- The app picks the card by domain:
 
-- `chips`: kompakte Statusanzeigen oben (Personen, Türen/Fenster, Schlösser, Alarm …), nicht bedienbar.
-- `sections`: Abschnitte mit optionalem `title` und `entities`, in dieser Reihenfolge. `entities` der Ansicht bleibt leer.
-- `columns`: Spaltenzahl des Rasters (4–6, Standard 4).
-- Die App wählt die Karte nach Domain:
-
-| Domain | Karte | Größe (Spalten × Zeilen) |
+| Domain | Card | Size (columns × rows) |
 |---|---|---|
-| `climate` | Thermostat: Ist/Soll, Modus; Druck öffnet die Bedienung | 2 × 2 |
-| `weather` | Wetter mit Vorhersage (`weather/subscribe_forecast`, täglich, sonst stündlich) | 2 × 2 |
-| `camera` | Standbild über `entity_picture`, regelmäßig neu geladen; Druck = Vollbild (Livestream) | 2 × 2 |
-| `calendar` | Nächste Termine nach Tag; Druck = zwei Wochen | 2 × 2 |
-| `todo` | Offene Einträge; Druck = Liste zum Abhaken und Hinzufügen (erledigte bleiben ausgeblendet) | 2 × 2 |
-| `media_player` | Cover, Titel, Interpret; Druck = Play/Pause, langer Druck = Tasten und Lautstärke | 2 × 1 |
-| `sensor` mit Zahlenwert | Wert mit Verlauf der letzten 24 h (`history/history_during_period`) | 2 × 1 |
-| `scene` | Pillen-Leiste über dem Abschnitt | – |
-| alle anderen | Kachel wie in `tiles`; langer Druck = feinere Steuerung (Licht, Rollladen, Ventilator, Schloss) | 1 × 1 |
+| `climate` | Thermostat: current/target, mode; press opens the controls | 2 × 2 |
+| `weather` | Weather with forecast (`weather/subscribe_forecast`, daily, otherwise hourly) | 2 × 2 |
+| `camera` | Still image through `entity_picture`, reloaded regularly; press = full screen (live stream) | 2 × 2 |
+| `calendar` | Next events by day; press = two weeks | 2 × 2 |
+| `todo` | Open items; press = list to check off and add items (completed items stay hidden) | 2 × 2 |
+| `media_player` | Cover, title, artist; press = play/pause, long press = buttons and volume | 2 × 1 |
+| `sensor` with a numeric value | Value with the history of the last 24 h (`history/history_during_period`) | 2 × 1 |
+| `scene` | Pill bar above the section | – |
+| all others | Tile as in `tiles`; long press = finer control (light, cover, fan, lock) | 1 × 1 |
 
-## 3. Von HA aus
+## 3. From HA
 
-- Aktion `homecanvas.show_view` (Gerät + Titel oder ID der Ansicht)
-- Entität `notify.<tv-name>` für `notify.send_message`
+- Action `homecanvas.show_view` (device + title or ID of the view)
+- Entity `notify.<tv-name>` for `notify.send_message`
 
-Beides wirkt nur, solange die App auf dem Apple TV geöffnet ist (tvOS-Grenze).
+Both only work while the app is open on the Apple TV (tvOS limitation).
 
-## Vorzeichen Energiefluss
+## Energy flow signs
 
-Netz: positiv = Bezug. Speicher: positiv = Entladen. Einheit W oder kW.
+Grid: positive = import. Battery: positive = discharging. Unit W or kW.
